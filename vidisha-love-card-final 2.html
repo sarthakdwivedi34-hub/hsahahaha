@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Vidisha</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600&family=Dancing+Script:wght@600;700&display=swap');
+
+    :root {
+      --wine: #3b0918;
+      --wine-deep: #26050f;
+      --rose-gold: #c9a87c;
+      --blush: #f3d9df;
+      --cream: #fdf6ee;
+      --accent: #b33951;
+      --gold-line: #d8b98a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(ellipse at 50% 20%, #d00a42 0%, var(--wine) 45%, var(--wine-deep) 100%);
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+    }
+
+    .petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      font-size: 18px;
+      color: var(--rose-gold);
+      opacity: 0.55;
+      animation: fall linear infinite;
+      filter: drop-shadow(0 0 4px rgba(201, 168, 124, 0.35));
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-5vh) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.5; }
+      100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; }
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      z-index: 5;
+      cursor: pointer;
+      perspective: 1400px;
+      touch-action: manipulation;
+    }
+
+    .envelope-hint {
+      text-align: center;
+      margin-top: 24px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 22px;
+      color: var(--rose-gold);
+      letter-spacing: 0.5px;
+      animation: pulseHint 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.55; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    .envelope {
+      width: min(78vw, 380px);
+      height: calc(min(78vw, 380px) * 0.66);
+      position: relative;
+      background: linear-gradient(160deg, #f4e3d3, var(--rose-gold) 120%);
+      border-radius: 6px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.15) inset;
+      transition: transform 0.5s ease;
+    }
+
+    .envelope-wrap:hover .envelope {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .env-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #f7ead9, #e7c9a3);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: linear-gradient(160deg, var(--rose-gold), #b9925f 90%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 0.9s cubic-bezier(.6, -0.28, .32, 1.32);
+      z-index: 4;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .seal {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      background: radial-gradient(circle at 35% 30%, #d2465f, var(--accent) 60%, #7c1a2e 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 0 8px rgba(255,255,255,0.25);
+      z-index: 6;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      color: #ffe9ee;
+      font-size: 22px;
+    }
+
+    .envelope.open .seal {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+
+    .letter {
+      position: absolute;
+      left: 6%;
+      width: 88%;
+      bottom: 6%;
+      height: 78%;
+      background: linear-gradient(180deg, var(--cream), #f6ecdf);
+      border-radius: 4px;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.2);
+      transform: translateY(6%);
+      transition: transform 1.1s cubic-bezier(.2, .8, .25, 1) 0.15s;
+      z-index: 2;
+      display: flex;
+    }
+
+    .envelope.open .letter {
+      transform: translateY(-92%);
+    }
+
+    .card-view {
+      display: none;
+      z-index: 5;
+      width: min(92vw, 500px);
+      background: linear-gradient(180deg, #fffaf3, #f8ecdd);
+      border-radius: 12px;
+      padding: 42px 32px 34px;
+      box-shadow: 0 40px 90px rgba(0,0,0,0.45), 0 0 0 1px rgba(216,185,138,0.4);
+      position: relative;
+      color: var(--wine-deep);
+      animation: cardIn 0.7s cubic-bezier(.2,.9,.25,1);
+    }
+
+    .card-view.show {
+      display: block;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ornament-top {
+      text-align: center;
+      color: var(--accent);
+      font-size: 26px;
+      margin-bottom: 6px;
+      letter-spacing: 4px;
+    }
+
+    .to-line {
+      font-family: 'Dancing Script', cursive;
+      font-size: 30px;
+      color: var(--accent);
+      text-align: center;
+      margin: 4px 0 16px;
+    }
+
+    .divider {
+      width: 70px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-line), transparent);
+      margin: 0 auto 20px;
+    }
+
+    .letter-body {
+      font-size: 20px;
+      line-height: 1.75;
+      color: #3a1420;
+      text-align: left;
+    }
+
+    .letter-body p { margin: 0 0 14px; }
+
+    .drop-cap {
+      float: left;
+      font-family: 'Playfair Display', serif;
+      font-size: 58px;
+      line-height: 44px;
+      padding: 4px 8px 0 0;
+      color: var(--accent);
+    }
+
+    .signature {
+      margin-top: 20px;
+      text-align: right;
+      font-family: 'Dancing Script', cursive;
+      font-size: 30px;
+      color: var(--wine);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 10px;
+    }
+
+    .photo-card {
+      background: rgba(255,255,255,0.65);
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(59,9,24,0.12);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .photo-caption {
+      text-align: center;
+      font-size: 13px;
+      color: #8a4c4c;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .cta-wrap {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .cta-link {
+      display: inline-block;
+      text-decoration: none;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 15px;
+      color: var(--cream);
+      background: linear-gradient(135deg, var(--accent), #7c1a2e);
+      padding: 14px 32px;
+      border-radius: 40px;
+      box-shadow: 0 10px 25px rgba(179,57,81,0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-link:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(179,57,81,0.55);
+    }
+
+    .cta-link::before { content: '♥'; margin-right: 8px; }
+
+    .cta-caption {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #9c7a58;
+      font-style: italic;
+    }
+
+    .heart-row {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 20px;
+      color: var(--rose-gold);
+      letter-spacing: 10px;
+    }
+
+    .surprise-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18,4,9,0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .surprise-overlay.show { display: flex; }
+
+    .surprise-modal {
+      width: min(92vw, 760px);
+      background: linear-gradient(180deg, #fffaf3, #f6e8d1);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .surprise-video {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      background: #000;
+    }
+
+    @media (max-width: 480px) {
+      .letter-body { font-size: 18px; }
+      .card-view { padding: 32px 22px 28px; }
+      .photo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" loop preload="auto">
+    <source src="./vidisha-love-card-assets/bg-music.mp3" type="audio/mpeg">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="petals" id="petals"></div>
+
+  <div class="stage">
+    <div class="envelope-wrap" id="envWrap">
+      <div class="envelope" id="envelope">
+        <div class="envelope-hint" style="position:absolute; top:-46px; left:50%; transform: translateX(-50%); width:max-content;">tap to open, my love</div>
+        <div class="letter"></div>
+        <div class="env-body"></div>
+        <div class="flap"></div>
+        <div class="seal">V</div>
+      </div>
+    </div>
+
+    <div class="card-view" id="cardView">
+      <div class="ornament-top">❦</div>
+      <div class="to-line">To my Vidisha,</div>
+      <div class="divider"></div>
+      <div class="letter-body">
+        <p><span class="drop-cap">LOVE</span>Hie Vidisha ❤️❤️ time nhi mila physical card banane ka to ye virtual card bnaya hun, theek hai batana kaisa lgaaa. Ye card isliye hai taaki mai sorry bol paun tumhe wo har chiz ke liye ya har ek point ke liye jahan hum tumhe nhi samjha paaye ya gussa diye, chilla diye.</p>
+        <p>I know hum galti toh boht kiye hain, fir bhi tum saath diho mera. Mann ke bina bhi sabko ek point of time pe attachment khatam ho jaata hai. Long distance pe har banda cheat kar deta hai, lekin tum exceptional nikal gayi. Humko na yakeen hi nahi hota hai ki tum mere jaise loser ko kaise pyaar kar sakti ho.</p>
+        <p>I am sorry Vidisha and thank you at the same time ki tum ne humse pyaar kiya, humko time di, itna grow karwaya apne saath. Humko chhod ke kabhi mat jaana, please. I LOVE YOU ❤️❤️. Ek aur chiz, tum duniya ki best girlfriend ho aur best mother bhi apne betu ke liye. Aur I hope ki meri beti jo bhi ho, humesha tumpe jaaye aur tumko humesha wo sab kuch mile jo tum deserve karti ho. Agar tumhe hum na bhi mile, to wo tumhari nahi meri galti hogi ya meri badkismati hogi.</p>
+        <p>I love you more than I'll ever manage to type into any message.</p>
+      </div>
+
+      <div class="photo-grid">
+        <div class="photo-card">
+          <img src="./vidisha-love-card-assets/photo-1.jpg" alt="A special photo" />
+          <div class="photo-caption">A little memory for us</div>
+        </div>
+        <div class="photo-card">
+          <img src="./vidisha-love-card-assets/photo-2.jpg" alt="Another special photo" />
+          <div class="photo-caption">And one more smile</div>
+        </div>
+      </div>
+
+      <div class="signature">— yours, always</div>
+
+      <div class="cta-wrap">
+        <button class="cta-link" id="openSurpriseBtn" type="button">Open Your Surprise</button>
+        <span class="cta-caption">(a little something made just for you)</span>
+      </div>
+
+      <div class="heart-row">♥ ♥ ♥</div>
+    </div>
+  </div>
+
+  <div class="surprise-overlay" id="surpriseOverlay">
+    <div class="surprise-modal">
+      <button class="close-btn" id="closeSurpriseBtn" type="button" aria-label="Close">×</button>
+      <video class="surprise-video" id="surpriseVideo" controls playsinline webkit-playsinline>
+        <source src="./vidisha-love-card-assets/surprise-video.mp4" type="video/mp4">
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+
+  <script>
+    const petalContainer = document.getElementById('petals');
+    const symbols = ['❀', '♥', '✿', '❁'];
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.fontSize = (14 + Math.random() * 16) + 'px';
+      petal.style.animationDuration = (9 + Math.random() * 10) + 's';
+      petal.style.animationDelay = (Math.random() * 10) + 's';
+      petalContainer.appendChild(petal);
+    }
+
+    const envWrap = document.getElementById('envWrap');
+    const envelope = document.getElementById('envelope');
+    const cardView = document.getElementById('cardView');
+    const bgMusic = document.getElementById('bgMusic');
+    const openSurpriseBtn = document.getElementById('openSurpriseBtn');
+    const surpriseOverlay = document.getElementById('surpriseOverlay');
+    const closeSurpriseBtn = document.getElementById('closeSurpriseBtn');
+    const surpriseVideo = document.getElementById('surpriseVideo');
+
+    const handleOpenCard = async () => {
+      if (envelope.classList.contains('open')) return;
+      envelope.classList.add('open');
+
+      try {
+        bgMusic.volume = 0.28;
+        await bgMusic.play();
+      } catch (error) {
+        console.log('Music playback was blocked until interaction:', error);
+      }
+
+      setTimeout(() => {
+        envWrap.style.display = 'none';
+        cardView.classList.add('show');
+      }, 1000);
+    };
+
+    envWrap.addEventListener('click', handleOpenCard);
+    envWrap.addEventListener('touchend', handleOpenCard, { passive: true });
+
+    const openSurprise = async () => {
+      surpriseOverlay.classList.add('show');
+      bgMusic.pause();
+      try {
+        await surpriseVideo.play();
+      } catch (error) {
+        console.log('Video playback was blocked until interaction:', error);
+      }
+    };
+
+    openSurpriseBtn.addEventListener('touchend', (event) => {
+      event.preventDefault();
+      openSurprise();
+    });
+
+    const closeSurprise = () => {
+      surpriseOverlay.classList.remove('show');
+      surpriseVideo.pause();
+      surpriseVideo.currentTime = 0;
+      bgMusic.volume = 0.28;
+      bgMusic.play().catch((error) => {
+        console.log('Music playback resumed after surprise closed:', error);
+      });
+    };
+
+    openSurpriseBtn.addEventListener('click', openSurprise);
+    closeSurpriseBtn.addEventListener('click', closeSurprise);
+    surpriseOverlay.addEventListener('click', (event) => {
+      if (event.target === surpriseOverlay) closeSurprise();
+    });
+  </script>
+</body>
+</html>
